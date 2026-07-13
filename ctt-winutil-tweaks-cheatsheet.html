@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical reference for Chris Titus Tech WinUtil Tweaks.">
+  <title>WinUtil Tweaks Field Guide</title>
+  <style>
+    :root {
+      --ink: #17222b;
+      --muted: #59707c;
+      --paper: #f7f4ec;
+      --panel: #fffcf6;
+      --line: #d7d1c2;
+      --cyan: #007c91;
+      --cyan-pale: #d9f2f2;
+      --amber: #b96405;
+      --amber-pale: #fff0d5;
+      --red: #a63d32;
+      --red-pale: #ffe4de;
+      --green: #27705a;
+      --shadow: 0 14px 34px rgb(23 34 43 / 10%);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 92% 4%, #d9f0e6 0, transparent 23rem),
+        radial-gradient(circle at 4% 20%, #f7dfbe 0, transparent 26rem),
+        var(--paper);
+      font-family: "Aptos", "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    .masthead {
+      padding: clamp(2.4rem, 6vw, 5.6rem) 1.25rem 2.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .masthead-inner, main, footer { max-width: 1120px; margin: 0 auto; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      margin: 0 0 .8rem;
+      color: var(--cyan);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .83rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before { content: ""; width: 2.4rem; height: 2px; background: currentColor; }
+
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(2.65rem, 8vw, 5.5rem);
+      line-height: .96;
+      letter-spacing: -.055em;
+    }
+
+    .lede { max-width: 720px; margin: 1.25rem 0 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); }
+
+    .jump-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
+    .jump-links a, .filter, .source-link {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .45rem .78rem;
+      color: var(--ink);
+      background: rgb(255 252 246 / 72%);
+      font: 700 .82rem/1 "Aptos", "Segoe UI", sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    .jump-links a:hover, .filter:hover, .source-link:hover { transform: translateY(-2px); border-color: var(--cyan); background: var(--cyan-pale); }
+
+    main { padding: 2.2rem 1.25rem 4rem; }
+
+    .callout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      align-items: start;
+      margin-bottom: 2.2rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid #e4ba80;
+      border-radius: 14px;
+      background: var(--amber-pale);
+    }
+
+    .callout strong { color: #774000; }
+    .callout p { margin: 0; }
+    .callout-mark { color: var(--amber); font: 900 1.35rem/1 Georgia, serif; }
+
+    .toolbox { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; margin-bottom: 2.2rem; }
+    .search-wrap { position: relative; }
+    .search-wrap::before { content: "Search"; position: absolute; top: .22rem; left: .92rem; color: var(--muted); font: 700 .65rem/1 Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    input[type="search"] {
+      width: 100%;
+      min-height: 3.2rem;
+      padding: 1.05rem .9rem .35rem;
+      border: 1px solid #aebac0;
+      border-radius: 10px;
+      outline: none;
+      color: var(--ink);
+      background: var(--panel);
+      font: 1rem/1.2 "Aptos", "Segoe UI", sans-serif;
+    }
+    input[type="search"]:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgb(0 124 145 / 13%); }
+    .filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
+    .filter.active { color: white; border-color: var(--cyan); background: var(--cyan); }
+
+    section { scroll-margin-top: 1rem; margin-top: 3rem; }
+    section > header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+    h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.4rem); letter-spacing: -.035em; }
+    .section-note { color: var(--muted); font-size: .9rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    .card {
+      position: relative;
+      min-height: 118px;
+      padding: 1rem 1rem 1rem 1.1rem;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgb(255 252 246 / 82%);
+      box-shadow: 0 3px 0 rgb(23 34 43 / 3%);
+    }
+    .card::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 5px; background: var(--green); }
+    .card[data-risk="caution"]::before { background: var(--amber); }
+    .card[data-risk="avoid"]::before { background: var(--red); }
+    .card h3 { margin: 0 .2rem .4rem 0; font-size: 1.14rem; letter-spacing: -.018em; }
+    .card p { margin: 0; color: #3f535e; font-size: .93rem; }
+    .tag { display: inline-block; margin: .65rem .45rem 0 0; border-radius: 999px; padding: .22rem .48rem; color: var(--green); background: #e1f0e9; font: 700 .67rem/1 Consolas, monospace; letter-spacing: .04em; text-transform: uppercase; }
+    .card[data-risk="caution"] .tag { color: #8b4b00; background: #ffebc8; }
+    .card[data-risk="avoid"] .tag { color: #8e271f; background: #ffd9d2; }
+    .card.hidden { display: none; }
+
+    .action-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .65rem; }
+    .action { min-height: 110px; padding: .85rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    .action strong { display: block; margin-bottom: .35rem; font-family: Georgia, serif; font-size: 1.05rem; }
+    .action span { color: var(--muted); font-size: .85rem; }
+
+    .recommendation {
+      margin-top: 3rem;
+      padding: clamp(1.2rem, 4vw, 2rem);
+      border-radius: 17px;
+      color: #f7fbf8;
+      background: #173c43;
+      box-shadow: var(--shadow);
+    }
+    .recommendation h2 { color: #fff; }
+    .recommendation p { max-width: 850px; color: #c8dbd6; }
+    .recommendation ol { margin: 1rem 0 0; padding-left: 1.3rem; }
+    .recommendation li { padding: .18rem 0; }
+
+    footer { padding: 1.5rem 1.25rem 2.5rem; color: var(--muted); font-size: .85rem; }
+    .source-link { display: inline-block; margin-top: .4rem; }
+
+    @media (max-width: 760px) {
+      .toolbox { grid-template-columns: 1fr; }
+      .filters { justify-content: flex-start; }
+      .grid { grid-template-columns: 1fr; }
+      .action-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 430px) { .action-grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <p class="eyebrow">Chris Titus Tech / WinUtil</p>
+      <h1>Tweaks<br>Field Guide</h1>
+      <p class="lede">A plain-English cheat sheet for the options visible in the WinUtil <strong>Tweaks</strong> tab. Search a setting, understand the trade-off, then decide deliberately.</p>
+      <nav class="jump-links" aria-label="Page sections">
+        <a href="#presets">Presets</a>
+        <a href="#essential">Essential</a>
+        <a href="#advanced">Advanced</a>
+        <a href="#preferences">Preferences</a>
+        <a href="#power">Power plan</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <aside class="callout" aria-label="Safety note">
+      <div class="callout-mark">!</div>
+      <p><strong>Before applying changes:</strong> create a restore point, make sure important files are backed up, and apply a small batch at a time. “Essential” means lower risk, not zero risk. The tool's <em>Undo</em> button can reverse supported changes, but a restore point is the safer fallback.</p>
+    </aside>
+
+    <div class="toolbox">
+      <label class="search-wrap"><input id="search" type="search" placeholder="Try: BitLocker, gaming, privacy, sleep..." autocomplete="off"></label>
+      <div class="filters" aria-label="Filter by risk">
+        <button class="filter active" data-filter="all">All settings</button>
+        <button class="filter" data-filter="safe">Generally safe</button>
+        <button class="filter" data-filter="caution">Use caution</button>
+        <button class="filter" data-filter="avoid">Avoid by default</button>
+      </div>
+    </div>
+
+    <section id="presets">
+      <header><h2>Quick selections</h2><span class="section-note">These choose checkboxes; they do not run changes yet.</span></header>
+      <div class="action-grid">
+        <article class="action"><strong>Standard</strong><span>Balanced baseline for most PCs. Still review the selected items.</span></article>
+        <article class="action"><strong>Minimal</strong><span>Smaller set of low-impact changes.</span></article>
+        <article class="action"><strong>Advanced</strong><span>Deeper changes for people who understand the side effects.</span></article>
+        <article class="action"><strong>Clear</strong><span>Unselects every currently checked tweak.</span></article>
+        <article class="action"><strong>Get Installed</strong><span>Best-effort detection of tweaks applied previously.</span></article>
+      </div>
+    </section>
+
+    <section id="essential">
+      <header><h2>Essential tweaks</h2><span class="section-note">The lower-risk starting set.</span></header>
+      <div class="grid cards">
+        <article class="card" data-risk="safe"><h3>Activity History - Disable</h3><p>Stops Timeline-style activity history and uploads. Good for privacy; affects cross-device activity history.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="avoid"><h3>BitLocker - Disable</h3><p>Turns off drive encryption. Do not use on laptops or PCs with private files unless you have a specific reason.</p><span class="tag">Avoid by default</span></article>
+        <article class="card" data-risk="caution"><h3>ConsumerFeatures - Disable</h3><p>Stops promoted Store apps, games, and app links from being installed automatically. May affect some built-in app experiences.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Delivery Optimization - Disable</h3><p>Stops peer-to-peer Windows Update sharing, saving upload bandwidth.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Disk Cleanup - Run</h3><p>Runs Windows cleanup to remove disposable files and reclaim space.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>End Task With Right Click - Enable</h3><p>Adds an <strong>End task</strong> command to a taskbar app’s right-click menu.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>File Explorer Automatic Folder Discovery - Disable</h3><p>Prevents Explorer from changing a folder’s view based on its contents.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>Hibernation - Disable</h3><p>Removes hibernation and Fast Startup to save disk space. Usually keep it on for laptops.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Location Tracking - Disable</h3><p>Prevents Windows and apps from using device location. Maps, weather, and Find My Device can be less useful.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Microsoft Store Recommended Search Results - Disable</h3><p>Removes suggested Store apps from Start menu searches.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Restore Point - Create</h3><p>Creates a system rollback point. Use this before any meaningful batch of tweaks.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>Services - Set to Manual</h3><p>Reduces background service activity. Can affect Offline Files, Maps, Internet Connection Sharing, storage tasks, and diagnostics.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Start Menu Previous Layout - Enable</h3><p>Attempts to restore an older Windows 11 Start menu layout. It may not work on newer Windows builds.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Telemetry - Disable</h3><p>Reduces diagnostics and tailored experiences. It also limits some error reporting and Defender sample submission.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Temporary Files - Remove</h3><p>Deletes temporary files. Open apps may recreate some files afterwards.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>Unwanted Pre-Installed Apps - Remove</h3><p>Removes selected bundled Windows apps. Review the app list before removing anything you use.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Widgets - Remove</h3><p>Uninstalls the Widgets experience and related taskbar functionality.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Windows Platform Binary Table (WPBT) - Disable</h3><p>Blocks PC-vendor software that firmware can inject at Windows startup.</p><span class="tag">Generally safe</span></article>
+      </div>
+    </section>
+
+    <section id="advanced">
+      <header><h2>Advanced tweaks</h2><span class="section-note">Useful in specific cases, but not a one-click baseline.</span></header>
+      <div class="grid cards">
+        <article class="card" data-risk="avoid"><h3>Adobe URL Block List - Enable</h3><p>Blocks Adobe network addresses. It can break sign-in, licensing, Creative Cloud, and updates.</p><span class="tag">Avoid by default</span></article>
+        <article class="card" data-risk="caution"><h3>Background Apps - Disable</h3><p>Prevents Store apps from running in the background. Notifications and sync may be delayed.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Brave Browser - Debloat</h3><p>Disables Brave Rewards, Wallet, VPN, Leo AI, telemetry, News, Talk, and Tor integration through policies.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Date &amp; Time - Set Time to UTC</h3><p>Best for dual-booting with Linux, which expects the hardware clock in UTC. Unneeded for Windows-only PCs.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Disable Reserved Storage</h3><p>Frees Windows update reserve space, typically on small drives. Re-enable before a major feature update.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>File Explorer Home and Gallery - Disable</h3><p>Hides Home and Gallery from Explorer and opens Explorer to This PC.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>Fullscreen Optimizations - Disable</h3><p>A compatibility troubleshooting setting for specific games or apps, not a universal performance improvement.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="avoid"><h3>IPv6 - Disable</h3><p>Can break modern networks, VPNs, games, and services. Prefer diagnosing the network issue instead.</p><span class="tag">Avoid by default</span></article>
+        <article class="card" data-risk="caution"><h3>IPv6 - Set IPv4 as Preferred</h3><p>Keeps IPv6 available but favors IPv4. Use only when solving a known compatibility problem.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Microsoft Edge - Debloat</h3><p>Turns off Edge promotions, telemetry, shopping features, suggestions, and related extras.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="avoid"><h3>Microsoft Edge - Remove</h3><p>Forcibly uninstalls Edge. Windows features and apps may rely on Edge or WebView components.</p><span class="tag">Avoid by default</span></article>
+        <article class="card" data-risk="caution"><h3>Microsoft OneDrive - Remove</h3><p>Uninstalls OneDrive. Confirm all important cloud files are synced and backed up first.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Razer Software Auto-Install - Disable</h3><p>Prevents automatic Razer software installation, including the tools needed for some Razer device features.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="avoid"><h3>RDP Unsigned File Warnings - Disable</h3><p>Suppresses a security warning when opening untrusted Remote Desktop files. Keep the warning enabled.</p><span class="tag">Avoid by default</span></article>
+        <article class="card" data-risk="safe"><h3>Right-Click Menu Previous Layout - Enable</h3><p>Restores the classic Windows 10-style context menu instead of “Show more options.”</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>Storage Sense - Disable</h3><p>Stops automatic cleanup of temporary files. You will need to manage storage manually.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>System Tray Notifications &amp; Calendar - Disable</h3><p>Hides the notification center and calendar flyout from the taskbar.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Teredo - Disable</h3><p>Can affect Xbox multiplayer, party chat, and other NAT-traversal features.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>Visual Effects - Set to Best Performance</h3><p>Reduces animations, shadows, thumbnails, and other polish for a leaner interface.</p><span class="tag">Use caution</span></article>
+      </div>
+    </section>
+
+    <section id="preferences">
+      <header><h2>Customize preferences</h2><span class="section-note">Mostly reversible appearance and behavior choices.</span></header>
+      <div class="grid cards">
+        <article class="card" data-risk="safe"><h3>BSoD Verbose Mode</h3><p>Shows detailed blue-screen status information, useful for troubleshooting.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Dark Theme for Windows</h3><p>Changes the Windows interface appearance between light and dark.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Enable Long Paths</h3><p>Lets compatible apps use paths longer than the old 260-character limit.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>File Explorer File Extensions</h3><p>Shows file endings such as <strong>.pdf</strong> and <strong>.exe</strong>. Recommended for security awareness.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>File Explorer Hidden Files</h3><p>Shows normally hidden files. Helpful for troubleshooting; avoid deleting unfamiliar system files.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Game Mode</h3><p>Lets Windows prioritize the running game. Usually best left enabled.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Lock Screen - Disable</h3><p>Skips the lock-screen image before the sign-in screen.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Logon Screen Acrylic Blur</h3><p>Controls the blurred background behind the sign-in screen.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Logon Verbose Mode</h3><p>Shows detailed messages during startup and shutdown.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>Microsoft Outlook New Version</h3><p>Switches the availability or preference for the newer Outlook experience versus classic Outlook.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Mouse Acceleration</h3><p>Varies pointer distance by mouse speed. Preference-based; many gamers turn it off.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>Multiplane Overlay</h3><p>GPU compositing support. Leave it enabled unless you are troubleshooting flicker, black screens, or video glitches.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Num Lock on Startup</h3><p>Starts Windows with the numeric keypad enabled.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="caution"><h3>S0 Sleep Network Connectivity</h3><p>Keeps compatible Modern Standby PCs online while asleep. Disable it to save battery and reduce sleep-time activity.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="caution"><h3>S3 Sleep</h3><p>Attempts to use classic sleep on supported hardware. It can cause driver or power-management problems.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Scrollbars Always Visible</h3><p>Keeps scrollbars visible instead of fading them away.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Settings Home Page</h3><p>Shows or hides the Settings home screen when opening Settings.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Start Menu Bing Search</h3><p>Controls web results in Start search. Disable for a more private, local-only search experience.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Start Menu Recommendations</h3><p>Shows or hides the Recommended section in the Windows 11 Start menu.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Sticky Keys</h3><p>Enables or disables the keyboard accessibility shortcut feature.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>System Tray Battery Percentage</h3><p>Shows the numerical battery percentage in the taskbar.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Taskbar Centered Icons</h3><p>Switches taskbar icons between centered and left-aligned.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Taskbar Search Icon</h3><p>Shows or hides the taskbar Search button.</p><span class="tag">Generally safe</span></article>
+        <article class="card" data-risk="safe"><h3>Taskbar Task View Icon</h3><p>Shows or hides the Task View button.</p><span class="tag">Generally safe</span></article>
+      </div>
+    </section>
+
+    <section id="power">
+      <header><h2>Performance plan</h2><span class="section-note">The tool itself labels this “not for laptops.”</span></header>
+      <div class="grid cards">
+        <article class="card" data-risk="caution"><h3>Ultimate Performance Profile - Enable</h3><p>Adds and activates a power plan that favors responsiveness over energy use. Best reserved for plugged-in desktops.</p><span class="tag">Use caution</span></article>
+        <article class="card" data-risk="safe"><h3>Ultimate Performance Profile - Disable</h3><p>Removes the Ultimate Performance profile and returns the PC to the Balanced plan.</p><span class="tag">Generally safe</span></article>
+      </div>
+    </section>
+
+    <section class="recommendation" aria-label="Practical starting point">
+      <h2>A sensible first pass</h2>
+      <p>For a typical personal desktop, this is a conservative order that avoids irreversible or security-reducing changes.</p>
+      <ol>
+        <li>Create a restore point.</li>
+        <li>Choose individual essential tweaks rather than running the full Advanced preset.</li>
+        <li>Safe defaults: file extensions, End Task, Delivery Optimization, cleanup, and your preferred visual settings.</li>
+        <li>Leave BitLocker, Edge removal, IPv6, RDP warnings, Adobe blocking, and Ultimate Performance alone unless you understand the trade-off.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    Reference built from the WinUtil Tweaks screen and official project documentation.<br>
+    <a class="source-link" href="https://winutil.christitus.com/userguide/tweaks/" target="_blank" rel="noreferrer">Open official WinUtil Tweaks documentation</a>
+  </footer>
+
+  <script>
+    const search = document.querySelector('#search');
+    const cards = [...document.querySelectorAll('.card')];
+    const filters = [...document.querySelectorAll('.filter')];
+    let activeFilter = 'all';
+
+    function updateCards() {
+      const query = search.value.trim().toLowerCase();
+      cards.forEach((card) => {
+        const matchesSearch = card.textContent.toLowerCase().includes(query);
+        const matchesRisk = activeFilter === 'all' || card.dataset.risk === activeFilter;
+        card.classList.toggle('hidden', !matchesSearch || !matchesRisk);
+      });
+    }
+
+    search.addEventListener('input', updateCards);
+    filters.forEach((filter) => filter.addEventListener('click', () => {
+      activeFilter = filter.dataset.filter;
+      filters.forEach((button) => button.classList.toggle('active', button === filter));
+      updateCards();
+    }));
+  </script>
+</body>
+</html>
